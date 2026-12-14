@@ -1,0 +1,9 @@
+*.sqlite3*
+__pycache__/
+.pytest_cache/
+.venv/
+.env*
+.vercel/
+node_modules/
+site/public/
+*.zip

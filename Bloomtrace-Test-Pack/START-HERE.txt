@@ -1,0 +1,36 @@
+BLOOMTRACE  /  Neem & Thread
+Fictional clothing store. All records are synthetic and contain no customer data.
+
+Open http://127.0.0.1:8765/#problems with Bloomtrace running.
+Enter 15 as the store return window and click Save rule.
+Use this same rule for every check. Day 0 is delivery. Day 15 is eligible.
+Saving a different rule creates a new revision in your local workspace.
+
+1   BEFORE LAUNCH
+Choose Bot decision CSV. Import 01-bot-before.csv and click Run checks.
+Expect 34 matches out of 40. Download the full report to see all six errors.
+Record numbers exclude the header.
+Late returns accepted incorrectly: #7 (16 days), #13 (21 days), #21 (28 days).
+Eligible returns declined incorrectly: #16 (14 days), #19 (15 days), #32 (14 days).
+Upload 01-bot-after.csv for the same orders with corrected decisions. Expect 40/40.
+Optional: 01-boundary.csv gives 3/5. Check days 15 and 16.
+To try the Garden source, save runs with quoted windows of 15 and 30 days.
+At a 15-day rule, the first quote matches and the second conflicts.
+Previous Garden runs also appear in this check.
+
+2   STORE POLICY
+Paste the contents of 02-store-policy.txt into Written policy.
+Paste ONE FAQ into Chatbot FAQ and click Compare documents.
+02-faq-old.txt        1/2 match. FAQ incorrectly promises 30 days.
+02-faq-current.txt    2/2 match. Both state 15 days.
+02-faq-ambiguous.txt  1/2 match. Multiple windows need manual review.
+The bank processing time in the policy is separate from the return window.
+
+3   APP SYNC
+Import 03-campaigns.csv and click Check campaigns. All 12 promotions are
+for standard clothing orders. Expect 8 matches. Four copies are stale:
+IG-WinterLayers-Reel and EMAIL-GiftGuide (30), SMS-CartRecovery (14),
+and INFLUENCER-LinenEdit (7).
+Download corrected CSV, then import that file into the same form.
+Expect 12/12 matches. The full report is for reading, not reimport.
+No external campaign or Shopify setting is changed.

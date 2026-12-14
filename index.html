@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloomtrace — Check the promises your AI makes</title>
+<meta name="description" content="See how Bloomtrace checks customer support replies against store policies, delivery estimates and payment records.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<style>
+:root{--ink:#121410;--olive:#4d6a10;--green:#6f9a0c;--lime:#b4cd52;--pill:#e7efcf;--line:#eef0ea;--bg:#fff;--radius:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#e9eee0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);background:transparent;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.pill{display:inline-flex;font-size:11px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--pill);color:#2c3a10;letter-spacing:.01em}
+.h2{font-size:clamp(26px,3.1vw,44px);font-weight:400;letter-spacing:-.03em;line-height:1.12;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:999px;background:var(--olive);color:#f3f8e4;font-size:13px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(60,80,10,.25);transition:transform .3s,background .3s}
+.btn:hover{transform:translateY(-1px);background:#5a7c14}
+.w{display:inline-block;will-change:transform,filter,opacity}
+.glass{position:absolute;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.grid-sq{position:absolute;width:46px;height:46px;border:1px solid #edf0e8;border-radius:10px;pointer-events:none}
+.sq-field{position:absolute;inset:0 0 auto;height:42%;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+@keyframes driftA{to{transform:translateX(26px) translateY(4px)}}
+@keyframes driftB{to{transform:translateX(-30px) translateY(6px)}}
+.drift-a{animation:driftA 14s ease-in-out infinite alternate}
+.drift-b{animation:driftB 17s ease-in-out infinite alternate}
+.backdrop{position:fixed;inset:-40px;z-index:0;background:url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_b7826239-e451-4e15-b42b-d6bcf9497a32.png") center 70%/cover;filter:blur(18px) saturate(1.1);transform:scale(1.3)}
+#app{position:relative;z-index:1;background:var(--bg);transform-origin:50% 50vh;overflow:clip}
+.intro #app{transform:scale(.9);border-radius:28px}
+section{position:relative;height:100vh;min-height:680px;overflow:hidden;background:var(--bg)}
+.hero{min-height:620px}
+.nav,.brand{display:flex;align-items:center}
+.nav{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:20;gap:44px;padding:5px 5px 5px 16px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand{gap:6px;font-size:22px;font-weight:500;letter-spacing:-.04em}
+.cloud,.loop-cloud{position:absolute;pointer-events:none}
+.cloud img,.loop-cloud img,.tree{width:100%}
+.cloud-l{top:-3%;left:-5%;width:min(44vw,640px)}
+.cloud-r{top:2%;right:-6%;width:min(42vw,620px)}
+h1{position:absolute;z-index:6;top:31%;width:100%;text-align:center;font-size:clamp(34px,5.2vw,76px);font-weight:400;letter-spacing:-.045em;line-height:1.04;padding:0 16px}
+em{color:var(--olive);font-weight:500;font-style:italic}
+.hero-media,.cta-img{position:absolute;inset:auto 0 0;height:72%;--fade:22%;-webkit-mask-image:linear-gradient(transparent 0,#000 var(--fade));mask-image:linear-gradient(transparent 0,#000 var(--fade))}
+.hero-media{z-index:2}
+video{width:100%;height:100%;object-fit:cover;object-position:center 70%}
+.hero-glass,.petals{position:absolute;inset:0;z-index:5;pointer-events:none}
+.tree-wrap{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:-2%;width:min(340px,58vw)}
+.stats-inner,.loop-head{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+.stats-inner{position:relative;z-index:3;height:100%;gap:22px}
+.stats .h2{margin-bottom:18px}
+.cards{position:relative;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(880px,100%)}
+.card{height:150px;padding:18px 22px;border-radius:var(--radius);background:var(--lime);display:flex;flex-direction:column;justify-content:space-between;--ticket:radial-gradient(circle 17px at 0 55%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 17px at 100% 55%,#0000 97%,#000) right/51% 100% no-repeat;-webkit-mask:var(--ticket);mask:var(--ticket)}
+.card small{font-size:10.5px;font-weight:500;color:#2a3410}
+.card b{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.04em;color:#151a08;font-variant-numeric:tabular-nums}
+.cards-shadow{width:min(820px,94%);height:10px;margin-top:-18px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.08),transparent);z-index:3}
+.logo-row,.logos{position:relative;width:min(860px,100%);display:flex;justify-content:center}
+.band{position:absolute;z-index:5;top:-6px;width:min(340px,58vw);height:64px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(255,255,255,.12);--strip:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);-webkit-mask-image:var(--strip);mask-image:var(--strip)}
+.logos{z-index:6;justify-content:space-between;gap:24px;padding:6px 10px;color:#151515}
+.logos span{display:flex;align-items:center;font-size:21px;font-weight:700;letter-spacing:-.03em;gap:6px;white-space:nowrap}
+.logos .zapier{font-weight:400}
+.logos .notion{font-size:15px;font-weight:500}
+.loop-cloud{z-index:3;top:4vh;left:-4vw;width:min(36vw,520px)}
+.loop-head{position:absolute;z-index:4;top:9vh;width:100%;gap:16px;pointer-events:none}
+.track{position:absolute;z-index:2;inset:0;display:flex}
+.panel{position:relative;flex:0 0 clamp(96px,11vw,170px);height:100%;overflow:hidden;border-right:1px solid var(--line);cursor:pointer;outline:none;transition:flex-grow .9s cubic-bezier(.77,0,.18,1)}
+.panel:last-child{border-right:none}
+.panel.is-active{flex-grow:1;cursor:default}
+.panel:focus-visible{box-shadow:inset 0 0 0 2px var(--olive)}
+.panel-in{position:absolute;left:clamp(14px,1.8vw,28px);bottom:10vh;display:flex;align-items:flex-end;gap:clamp(16px,2vw,30px);width:max-content}
+.num{font-size:clamp(170px,36vh,380px);font-weight:600;line-height:.74;letter-spacing:-.07em;color:var(--olive)}
+.panel:nth-child(2) .num{color:var(--green)}
+.panel:nth-child(3) .num{color:var(--lime)}
+.step{position:relative;width:min(400px,30vw);padding-bottom:4px;opacity:0;transform:translateX(-24px);filter:blur(6px);transition:opacity .4s,transform .5s,filter .4s}
+.is-active .step{opacity:1;transform:none;filter:none;transition:opacity .7s .4s,transform .9s .35s cubic-bezier(.2,.8,.2,1),filter .7s .4s}
+.step h3{font-size:clamp(20px,1.7vw,26px);font-weight:400;letter-spacing:-.03em;margin-bottom:12px}
+.step p{font-size:14px;line-height:1.4;color:#2b2e27}
+.mini-cloud{position:absolute;left:-10%;bottom:calc(100% + clamp(70px,13vh,150px));width:min(18vw,250px);max-width:none;animation:driftA 9s ease-in-out infinite alternate}
+.cta{height:110vh;min-height:720px}
+.cta-img{height:78%;--fade:24%}
+.cta-img img{width:100%;height:118%;object-fit:cover;object-position:center 60%}
+.petals{z-index:3;overflow:hidden}
+.petal{position:absolute;top:-20px;width:10px;height:8px;border-radius:80% 0 80% 0;background:#f6c4d6;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+.cta-card{position:absolute;z-index:4;left:50%;top:30%;transform:translateX(-50%);width:min(680px,calc(100% - 32px));padding:46px 28px 54px;text-align:center;border-radius:26px;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0%,rgba(255,255,255,.75) 35%,rgba(255,255,255,.12) 100%);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 30px 60px rgba(10,20,60,.18)}
+.cta-card .h2{margin:16px 0 10px;font-size:clamp(24px,2.8vw,38px)}
+.cta-card p{font-size:14px;color:#1d2230;margin-bottom:20px}
+footer{background:var(--lime);padding:34px 4vw 22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;row-gap:22px}
+.f-logo{width:72px;height:72px;overflow:visible}
+.f-links{display:flex;gap:24px;font-size:13px;color:#1d240c}
+.f-links a:hover{text-decoration:underline}
+.f-social{display:flex;gap:16px;justify-self:end}
+.f-social svg{width:18px;height:18px}
+.f-copy{grid-column:1/-1;text-align:center;font-size:11px;color:#2a330f}
+@media(max-width:900px){
+ .nav{gap:24px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .card{height:120px}
+ .logos{flex-wrap:wrap;justify-content:center;gap:14px 26px}
+ .logos span,.logos .notion{font-size:17px}
+ .stats{height:auto;min-height:100vh;padding:90px 0 300px}
+ .tree-wrap{bottom:0}
+ .band{display:none}
+}
+@media(max-width:760px){
+ .hero{height:100svh;min-height:560px}
+ h1{top:26%}
+ .hero-media{height:66%;--fade:14%}
+ video{object-position:38% 100%;transform:scale(1.12);transform-origin:50% 100%}
+ .cloud-l{width:70vw;left:-18vw;top:6%}
+ .cloud-r{width:66vw;right:-20vw;top:10%}
+ .nav{top:16px;gap:18px;padding-left:12px}
+ .brand{font-size:19px}
+ .loop{height:auto;min-height:0;padding:12vh 0 40px}
+ .loop-head{position:relative;top:auto}
+ .loop-cloud{width:62vw;left:-14vw;top:2vh;opacity:.9}
+ .track{position:relative;inset:auto;flex-direction:column;margin-top:40px}
+ .panel,.panel.is-active{flex:none;height:auto;overflow:visible;border-right:none;border-top:1px solid var(--line);cursor:auto}
+ .panel-in{position:relative;left:auto;bottom:auto;width:auto;padding:28px 16px;gap:18px}
+ .num{font-size:150px}
+ .step,.is-active .step{opacity:1;transform:none;filter:none;width:auto;transition:none}
+ .mini-cloud{display:none}
+ .cta{height:auto;min-height:0;padding:60px 0 0}
+ .cta-img{position:relative;height:92vh;min-height:620px}
+ .cta-img img{object-position:30% 60%}
+ .cta-card{top:120px;padding:34px 18px 42px}
+ footer{grid-template-columns:1fr;justify-items:center}
+ .f-social{justify-self:center}
+ .f-links{gap:18px;flex-wrap:wrap;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .drift-a,.drift-b,.petal,.mini-cloud{animation:none}
+ .panel,.step,.is-active .step{transition:none}
+}
+
+/* Interactive product tour */
+.tour{height:auto;min-height:100svh;display:grid;place-items:center;padding:clamp(76px,11vh,144px) 6vw;isolation:isolate;background:linear-gradient(white,transparent 25% 75%,white),radial-gradient(ellipse at 85% 50%,#ffe5ed,white 66%)}
+.tour-sky{position:absolute;width:min(50vw,740px);bottom:0;right:-9%;z-index:-1;pointer-events:none}
+.tour-inner{width:min(1060px,100%);display:grid;grid-template-columns: .85fr 1.15fr;align-items:center;gap:clamp(30px,6vw,96px)}
+.tour .h2{text-align:left;margin:20px 0;font-size:clamp(36px,4.4vw,66px);line-height:1.02;letter-spacing:-.045em}
+.tour-copy p,.insight{font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:#444a3b;max-width:40ch}
+.tour-next{display:inline-flex;gap:12px;color:var(--olive);margin-top:26px;font-size:15px;font-weight:600;align-items:center}
+.tour-next:after{content:"↓";transition:transform .3s}
+.tour-next:hover:after{transform:translateY(4px)}
+.sheet{position:relative;background:#ffffffbc;border:1px solid white;box-shadow:0 24px 80px #42332216,0 2px 6px #4536380a;border-radius:28px;padding:clamp(20px,3vw,40px);backdrop-filter:blur(20px);min-width:0}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#536046;font-size:13px;font-weight:500;margin-bottom:26px}
+.tour button{font-family:inherit;cursor:pointer;border:0}
+.tour button:focus-visible{outline:3px solid #845363;outline-offset:3px}
+.bubble{width:90%;font-size:clamp(17px,1.5vw,22px);letter-spacing:-.02em;padding:18px 22px;border-radius:22px 22px 22px 4px;background:#f6edf0;line-height:1.35}
+.bubble+.bubble{background:var(--pill);border-radius:22px 22px 4px 22px;margin:14px 0 24px auto}
+.bubble small{display:block;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:0}
+.claim{background:linear-gradient(#ffbccb,#ffbccb) left bottom/0 80% no-repeat;transition:background-size .65s}
+.checked .claim{background-size:100% 80%}
+.evidence{margin-top:18px;border-top:1px dashed #c8cfbb;padding-top:16px;font-size:15px;line-height:1.5}
+.evidence strong{display:block;color:#8b3754;margin-bottom:4px}
+#replay{background:linear-gradient(white,transparent 25% 75%,white),radial-gradient(ellipse at 10% 50%,#e8efcb,white 70%)}
+#replay .tour-sky{left:-8%;width:min(38vw,510px);opacity:.72}
+#replay .sheet{grid-area:1/1}
+#replay .tour-inner{grid-template-columns:1.15fr .85fr}
+.trace{position:relative;display:grid;gap:8px}
+.trace:before{content:"";position:absolute;left:17px;top:26px;bottom:26px;width:2px;background:linear-gradient(var(--green),var(--green)) top/100% var(--progress,0%) no-repeat,#e1e6d7;transition:background-size .55s}
+.trace button{position:relative;background:none;display:flex;align-items:center;text-align:left;gap:14px;color:#616854;font-size:17px;padding:8px 0}
+.trace b{background:#eff2ea;color:var(--olive);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:14px;transition:.4s}
+.trace button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.trace button[aria-pressed=true] b{background:var(--olive);color:white;box-shadow:0 0 0 5px #e7efcf}
+.trace time{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.trace-note{background:#f2f6e7;padding:18px;border-radius:16px;line-height:1.5;margin-top:20px;min-height:110px}
+#arena{background:linear-gradient(white,transparent 20% 80%,white),linear-gradient(155deg,#fff4f7,#eef5ff)}
+#arena .tour-inner{display:block;max-width:840px;text-align:center}
+#arena .h2,#arena p{text-align:center;margin-inline:auto}
+#arena p{max-width:60ch}
+.switcher{display:inline-flex;border-radius:40px;background:#fff;padding:5px;margin:24px auto;box-shadow:0 6px 20px #342b5010}
+.switcher button{border-radius:30px;color:#39432b;background:none;padding:10px clamp(14px,3vw,30px);font-size:14px;font-weight:500;transition:.3s}
+.switcher [aria-pressed=true]{background:var(--olive);color:white}
+.race{display:grid;grid-template-columns:4em 1fr 4em;gap:14px;align-items:center;text-align:left;font-weight:500;margin:18px 0;font-size:clamp(15px,2vw,20px)}
+.race div{background:#e9eddf;height:24px;border-radius:14px;overflow:hidden}
+.race i{display:block;height:100%;background:var(--lime);border-radius:inherit;transform-origin:left;transition:width .85s cubic-bezier(.2,.8,.2,1),background .45s}
+.race.best i{background:var(--olive)}
+.race output{text-align:right;font-variant-numeric:tabular-nums}
+#arena .insight{font-size:15px;margin-top:26px}
+@media(max-width:800px){
+ .tour-inner,#replay .tour-inner{grid-template-columns:minmax(0,1fr);max-width:520px}
+ #replay .sheet{grid-area:auto}
+ .tour-sky,#replay .tour-sky{width:90vw;bottom:4%}
+ .tour .h2{margin:14px 0}
+ .tour-next{margin-top:16px}
+ .race{gap:6px;grid-template-columns:3.2em 1fr 3.5em}
+ .trace button{font-size:15px;gap:10px}
+ .bubble{width:96%;padding:15px}
+}
+@media(prefers-reduced-motion:reduce){.tour *{transition:none!important}}
+
+/* The decision garden */
+.garden{--tone:#983956;--tint:#ffeaef;--wash:#fff0f4;min-height:100svh;height:auto;padding:clamp(70px,10vh,130px) 20px;display:grid;justify-items:center;text-align:center;isolation:isolate;background:linear-gradient(white,var(--wash) 45%,white)}
+.garden{align-content:center;align-items:center}
+.garden[data-clear=true]{--tone:#43620b;--tint:#eaf3ce;--wash:#f5f9e7}
+.garden-view{position:absolute;inset:auto 0 0;height:82%;width:100%;object-fit:cover;object-position:center 78%;mask-image:linear-gradient(transparent,#000 62%,transparent);opacity:.65;z-index:-2}
+.garden .h2{font-size:clamp(36px,4.7vw,70px);margin:18px auto 12px;letter-spacing:-.045em}
+.garden p{line-height:1.45;font-size:clamp(16px,1.3vw,19px);max-width:54ch;margin:auto;color:#454339}
+.garden-head,.branch,.lab{width:min(100%,940px)}
+.branch{position:relative;margin:8px auto 0;pointer-events:none}
+.branch svg{display:block;width:100%;overflow:visible}
+.branch .bloom{transform-box:fill-box;transform-origin:center;transition:opacity .38s,transform .52s cubic-bezier(.25,1.7,.5,1)}
+.branch .bud{transform:scale(.36);opacity:.5}
+.branch .cursor{fill:var(--tone);stroke:white;stroke-width:4}
+.branch .day{position:absolute;top:0;left:var(--x);transform:translateX(-50%);font-weight:500;font-size:14px;color:var(--tone);background:white;padding:6px 13px;box-shadow:0 4px 22px #744d5620;border-radius:22px;white-space:nowrap}
+.branch .day:after{content:'';position:absolute;left:50%;width:1px;height:var(--stem);background:linear-gradient(var(--tone),transparent);top:100%}
+.lab{width:min(100%,710px);padding:26px 34px 24px;background:#ffffffdf;border:1px solid white;border-radius:30px;box-shadow:0 22px 65px #53304620;backdrop-filter:blur(18px);text-align:left}
+.lab label,.choice-line,.lab-scale,.verdict{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lab label,.choice-line{font-weight:500;font-size:17px;letter-spacing:-.02em}
+.lab output{font-variant-numeric:tabular-nums;color:var(--tone)}
+.lab input{appearance:none;width:100%;height:36px;background:transparent;cursor:ew-resize;display:block;margin-top:6px}
+.lab input::-webkit-slider-runnable-track{height:7px;border-radius:20px;background:linear-gradient(to right,#97b456 50%,#e4a0b4 50%)}
+.lab input::-moz-range-track{height:7px;border-radius:20px;background:linear-gradient(to right,#97b456 50%,#e4a0b4 50%)}
+.lab input::-webkit-slider-thumb{appearance:none;background:var(--tone);width:24px;height:24px;border:4px solid white;border-radius:50%;box-shadow:0 2px 10px #3b132f40;margin-top:-8.5px}
+.lab input::-moz-range-thumb{background:var(--tone);width:16px;height:16px;border:4px solid white;border-radius:50%;box-shadow:0 2px 10px #3b132f40}
+.lab-scale{font-size:12px;color:#606553;position:relative}
+.lab-scale b{position:absolute;left:50%;transform:translateX(-50%);font-weight:500;white-space:nowrap}
+.choice-line{margin:22px 0 16px}
+.lab .switcher{margin:0;background:#f2f3ee;box-shadow:none}
+.lab .switcher button{cursor:pointer;font-family:inherit;padding:9px 17px;border:none;white-space:nowrap}
+.verdict{padding:18px 20px;border-radius:18px;background:var(--tint);transition:background .4s;justify-content:flex-start}
+.verdict strong{display:block;color:var(--tone);font-weight:600;font-size:19px;letter-spacing:-.025em}
+.verdict p{margin:4px 0 0;font-size:15px;max-width:none}
+.verdict-icon{display:grid;flex:none;place-items:center;width:38px;height:38px;background:var(--tone);color:#fff;border-radius:50%;font-size:21px}
+.garden .tour-next{background:white;padding:12px 22px;border-radius:30px}
+.garden .spark{position:absolute;top:0;left:0;pointer-events:none;width:10px;height:15px;background:linear-gradient(45deg,#d75683,#ffdae3);border-radius:80% 12% 80% 10%}
+@media(max-width:700px){
+ .garden{padding:72px 15px}
+ .garden p{max-width:36ch}
+ .lab{padding:20px 16px}
+ .lab label,.choice-line{font-size:15px}
+ .lab .switcher button{padding:9px 11px;font-size:13px}
+ .choice-line{flex-wrap:wrap}
+ .branch{margin-top:32px}
+ .branch .day{top:-20px;font-size:12px;padding:5px 8px}
+ .verdict{padding:15px;align-items:flex-start}
+ .verdict-icon{width:26px;height:26px;font-size:16px}
+ .verdict strong{font-size:17px}
+ .verdict p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.branch .bloom,.verdict{transition:none}}
+
+.workspace{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+.workspace .btn{border:none;cursor:pointer;font-family:inherit}
+.workspace .btn:disabled{opacity:.5;cursor:wait}
+.run-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.workspace summary{cursor:pointer;color:var(--olive);font-weight:600;margin-top:14px}
+.workspace select{padding:9px;border:1px solid #d1dabd;border-radius:10px;width:100%;font:inherit;background:white;margin:12px 0}
+.workspace ol{padding-left:22px;line-height:1.6;margin-bottom:12px}
+.workspace label{justify-content:flex-start;font-size:14px;margin-top:12px}
+
+/* Promise review */
+.hero-story{position:absolute;z-index:6;top:clamp(106px,22vh,26%);width:100%;text-align:center;padding:0 16px}
+.hero-story h1{position:static;font-size:clamp(36px,min(5.7vw,9vh),84px);padding:0;text-wrap:balance}
+.hero-story p{margin:18px auto 20px;font-size:clamp(15px,1.35vw,20px);line-height:1.4;max-width:47ch;color:#333c26;text-wrap:balance;text-shadow:0 1px 6px white}
+.hero-story .btn{height:44px;padding:0 22px;font-size:15px;gap:14px}
+.hero-story:before{content:"";position:absolute;inset:-12% 0 -24%;background:radial-gradient(ellipse closest-side,#fff 10%,#ffffffdb 54%,transparent 100%);z-index:-1;pointer-events:none}
+#promises{background:linear-gradient(white,transparent 22% 75%,white),radial-gradient(ellipse at 68% 55%,#ffdfed,#fff9f5 58%,#fff)}
+#promises .tour-inner{grid-template-columns:.88fr 1.12fr;gap:clamp(25px,4vw,64px);width:min(1140px,100%)}
+#promises .tour-sky{bottom:4%;right:-7%}
+.case-menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.case-menu button{background:#ffffffad;color:#374220;box-shadow:inset 0 0 0 1px #d6dec6;border-radius:25px;padding:11px 17px;font-size:14px;font-weight:500;transition:background .35s,color .35s}
+.case-menu button:hover{background:var(--pill)}
+.case-menu [aria-pressed=true],.case-menu [aria-pressed=true]:hover{background:var(--olive);color:white;box-shadow:none}
+#promises .sheet{background:#ffffffd9;position:relative}
+#promises .sheet:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid #fff}
+#promises .bubble{font-size:clamp(16px,1.35vw,20px)}
+#promises .bubble+.bubble{position:relative;overflow:hidden;margin-bottom:18px}
+#promises .claim{color:inherit}
+#promises[data-kind="supported"] .claim{background-image:linear-gradient(#bada63,#bada63)}
+#promises[data-kind="unknown"] .claim{background-image:linear-gradient(#ffda86,#ffda86)}
+.sweep{position:absolute;left:0;right:0;height:26px;bottom:100%;background:linear-gradient(transparent,#fff9);border-bottom:2px solid white;pointer-events:none}
+.proof{border-block:1px dashed #ced5c3;padding:14px 0;margin:0 0 18px;font-size:15px;line-height:1.45;color:#394030}
+.proof b{display:block;margin-bottom:3px;color:var(--olive);font-size:12px;font-weight:600}
+#finding{margin-bottom:18px;font-size:15px;line-height:1.45}
+#finding strong{font-size:18px;display:block;margin-bottom:5px;color:#913552}
+[data-kind="supported"] #finding strong{color:var(--olive)}
+[data-kind="unknown"] #finding strong{color:#895004}
+#finding blockquote{margin:10px 0 0;padding-left:14px;border-left:3px solid var(--lime);color:#323c24}
+.case-actions{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.case-actions button:last-child{background:none;font-size:14px;color:var(--olive);font-weight:600;padding:8px 0}
+.case-actions .btn{height:40px}
+.case-meter{display:flex;gap:5px}
+.case-meter i{width:20px;height:5px;background:#e9ecdf;border-radius:9px;transition:background .4s}
+.case-meter i.current{background:var(--olive)}
+.case-meter i.done{background:var(--lime)}
+#stats .logos{justify-content:center}
+#stats .logos a{font-size:15px;background:#ffffffdc;border-radius:32px;padding:9px 16px;color:var(--olive);font-weight:500}
+@media(max-width:800px){
+ #promises .tour-inner{grid-template-columns:minmax(0,1fr);max-width:520px}
+ .hero-story{top:21%}
+ .hero-story h1{font-size:clamp(30px,7.8vw,52px)}
+ .hero-story p{max-width:34ch;margin:14px auto 18px}
+ .hero-story:before{inset:-15% -25% -20%}
+ .case-menu button{padding:9px 13px}
+ .case-meter i{width:12px}
+}
+@media(max-height:660px) and (min-width:761px){.hero-story{top:18%}}
+
+/* Source-linked, interactive case studies */
+#problems{position:relative;isolation:isolate;height:auto;min-height:100svh;display:grid;place-items:center;padding:clamp(60px,9vh,120px) 6vw;background:linear-gradient(white,transparent 22% 80%,white),radial-gradient(ellipse at 78% 54%,#fbe0ea,transparent 60%),#fcfdf6}
+.problem-cloud{position:absolute;left:-9%;bottom:-4%;width:min(49vw,730px);opacity:.66;z-index:-1}
+.problem-wrap{width:min(1080px,100%);min-width:0}
+#problems button{border:0;font-family:inherit;cursor:pointer}
+.problem-nav,.problem-controls{display:flex;align-items:center;justify-content:center;gap:6px}
+.problem-nav{width:max-content;max-width:100%;margin:0 auto clamp(32px,6vh,68px);border-radius:44px;background:#fff;box-shadow:0 6px 28px #342b5010;padding:5px}
+.problem-nav button,.problem-controls button{background:transparent;color:#3d4d23;border-radius:40px;font-size:14px;padding:12px 20px;font-weight:500;transition:background .35s,color .35s}
+.problem-nav button[aria-pressed=true],.problem-controls button:hover{background:var(--olive);color:white}
+.problem-slide:not([hidden]){display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,100px);align-items:center}
+.problem-copy .h2{text-align:left;margin:20px 0;font-size:clamp(34px,4.25vw,62px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+.problem-copy p{font-size:clamp(16px,1.28vw,19px);color:#414939;line-height:1.55;max-width:43ch}
+.problem-copy a{display:inline-block;font-size:13px;color:var(--olive);text-decoration:underline;text-underline-offset:4px;margin-top:22px}
+.problem-slide .sheet{background:#ffffffe6}
+.problem-slide .sheet-top{margin-bottom:16px}
+.problem-slide blockquote{font-size:clamp(20px,1.8vw,26px);line-height:1.24;letter-spacing:-.025em;margin-bottom:22px;text-wrap:balance}
+.check-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #ecece3;padding:11px 0;font-size:15px}
+.check-row b{background:var(--pill);color:#375112;padding:6px 12px;border-radius:22px;font-size:13px;font-weight:500;white-space:nowrap}
+.problem-note{margin:12px 0 20px;font-size:15px;color:#474c41;line-height:1.45}
+.problem-controls{gap:16px;margin-top:clamp(28px,5vh,58px);font-size:14px;font-variant-numeric:tabular-nums}
+.problem-controls button{height:42px;width:42px;padding:0;font-size:20px;background:white;box-shadow:0 2px 10px #24350014}
+.problem-controls a{margin-left:15px;font-weight:600;color:var(--olive)}
+@media(max-width:800px){
+ .problem-wrap{max-width:520px}
+ .problem-slide:not([hidden]){grid-template-columns:minmax(0,1fr);gap:26px}
+ .problem-nav{gap:2px;width:100%}
+ .problem-nav button{padding:11px 4px;font-size:12px;flex:1}
+ .problem-controls{flex-wrap:wrap}
+ .problem-controls a{flex-basis:100%;text-align:center;margin:4px 0 0}
+ .problem-copy .h2{margin:14px 0}
+ .problem-copy a{margin-top:14px}
+ .problem-slide .btn{max-width:100%;height:auto;min-height:38px;white-space:normal}
+ .check-row{font-size:14px}
+}
+
+#problems .rule-box{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 16px;margin:0 auto 36px;text-align:center;font-size:15px}
+#problems .problem-nav{margin-bottom:24px}
+.rule-box input,.audit-form :is(textarea,select){background:white;border:1px solid #d7dfce;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
+.rule-box input{width:88px;margin-left:8px}
+.rule-box small{flex-basis:100%;font-size:13px;color:#485733}
+.audit-form label{font-size:14px;display:block;font-weight:500}
+.audit-form :is(textarea,select){display:block;width:100%;margin:6px 0 16px;font-size:15px;font-weight:400}
+.audit-form textarea{min-height:84px;resize:vertical}
+.audit-form input[type=file]{max-width:100%;margin-bottom:14px}
+.audit-form small:not([hidden]){display:block;font-size:13px;color:#515945;line-height:1.5;margin:0 0 16px}
+.audit-form button:disabled,.rule-box button:disabled{opacity:.6;cursor:wait}
+.audit-output{font-size:14px;overflow-wrap:anywhere}
+.audit-output:not(:empty){margin-top:16px}
+.audit-output a{display:inline-block;color:var(--olive);margin:12px 15px 0 0;text-decoration:underline}
+.audit-output .check-row b{white-space:normal}
+.audit-output .check-row.problem b{background:#ffe2e8;color:#8c2644}
+.audit-output .check-row{font-size:13px}
+.audit-output .check-row span{min-width:0}
+.audit-output small{display:block;margin:5px 0 12px}
+.problem-slide .sheet{min-width:0}
+.try-sample{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--pill);color:#354d0b;width:100%;border-radius:16px;padding:13px 12px;margin-bottom:20px;font-size:15px;font-weight:600;transition:background .25s}
+.try-sample:before{content:"✿";font-size:20px;line-height:1;color:var(--olive)}
+.try-sample:hover{background:#dceab6}
+.try-sample:disabled{cursor:wait}
+.show-sample .audit-form,.show-sample .audit-output:not(.sample-result){display:none}
+.sample-result details{margin:14px 0;color:var(--olive)}
+.sample-result summary{cursor:pointer;font-weight:500}
+.sample-result pre{max-height:180px;overflow:auto;white-space:pre-wrap;background:#f6f8f1;padding:12px;border-radius:12px;font:inherit;line-height:1.5;color:var(--ink)}
+.waitlist{display:flex;align-items:center;max-width:450px;margin:0 auto;background:white;border-radius:28px;padding:6px;gap:6px;box-shadow:0 8px 24px #1820391a}
+.waitlist input[type=email]{flex:1;min-width:0;border:0;background:transparent;padding:10px 12px;font:inherit;font-size:16px;border-radius:24px}
+.waitlist button{border:0;height:42px;cursor:pointer;font-family:inherit}
+.waitlist button:disabled{opacity:.7;cursor:wait}
+.waitlist .trap{position:absolute;left:-9999px}
+#signup-status{margin:14px auto 0;font-size:13px;line-height:1.5;color:#19221b;background:#ffffffdb;border-radius:16px;padding:7px 12px;width:fit-content}
+@media(max-width:480px){.waitlist{flex-direction:column;padding:9px;border-radius:24px}.waitlist input,.waitlist button{width:100%}.nav{gap:12px}.nav .btn{padding-inline:12px}}
+</style>
+</head>
+<body class="intro">
+<div class="backdrop"></div>
+<div id="app">
+<section class="hero" id="hero">
+  <nav class="nav">
+    <a class="brand" href="#hero" aria-label="Bloomtrace home"><svg width="30" height="22" viewBox="0 0 30 22"><circle cx="4" cy="17" r="3.6" fill="currentColor"/><path d="M10.5 18.5 16.8 5.2 25.5 18.5" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>bloomtrace</a>
+    <a class="btn" href="#cta">Join the waitlist</a>
+  </nav>
+  <div class="cloud cloud-l" data-par="-60"><img class="drift-a" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt=""></div>
+  <div class="cloud cloud-r" data-par="-90"><img class="drift-b" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt=""></div>
+  <div class="hero-story">
+    <h1 id="heroTitle" class="split">What is your AI<br><em>promising customers?</em></h1>
+    <p>Bloomtrace checks support replies against your store’s records so you can catch a bad promise before a customer relies on it.</p>
+    <a class="btn" href="#problems">Explore real-world problems <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="hero-media"><video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_b7826239-e451-4e15-b42b-d6bcf9497a32.png" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093331_5998f443-1b9c-4b62-820c-8219c73c72c4.mp4"></video></div>
+  <div class="hero-glass" id="heroGlass" aria-hidden="true"></div>
+</section>
+<section id="problems" aria-label="Real-world problems" aria-roledescription="carousel">
+  <img class="problem-cloud drift-a" alt="" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png">
+  <div class="problem-wrap">
+    <div class="problem-nav" role="group" aria-label="Choose an example">
+      <button aria-pressed="true" aria-controls="problem-0">01 &nbsp;Before launch</button>
+      <button aria-pressed="false" aria-controls="problem-1">02 &nbsp;Store policy</button>
+      <button aria-pressed="false" aria-controls="problem-2">03 &nbsp;App sync</button>
+    </div>
+    <form class="rule-box">
+      <label>Store return window (days)<input type="number" required min="1" max="365" name="days"></label>
+      <button class="btn" disabled>Save rule</button>
+      <small id="rule-notice" role="status">Open this page through the local Bloomtrace server to run checks.</small>
+    </form>
+    <div class="problem-deck">
+      <article id="problem-0" class="problem-slide" role="group" aria-roledescription="slide" aria-label="1 of 3 · Before launch">
+        <div class="problem-copy">
+          <span class="pill">Real-world problem &nbsp; / &nbsp; 01</span>
+          <h2 class="h2">Would the new bot<br><em>pass yesterday’s test?</em></h2>
+          <p>Export your chatbot’s decisions before launch. Check each one against the store’s return window, then rerun the export after fixing your bot.</p>
+          <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent" target="_blank" rel="noopener noreferrer">Intercom · Testing with past conversations ↗</a>
+        </div>
+        <div class="sheet">
+          <form class="audit-form" data-kind="batch">
+          <div class="sheet-top">Check recorded decisions<span class="pill">Local audit</span></div>
+          <label>Data source<select name="source"><option value="csv">Bot decision CSV</option><option value="garden">Saved Garden quotes · latest 1,000</option></select></label>
+          <div class="csv-input">
+            <label>CSV with delivery_age,decision<textarea name="text" required placeholder="Paste rows including headers"></textarea></label>
+            <input type="file" accept=".csv,text/csv" aria-label="Import decisions">
+            <small>Use whole days since delivery and accept or decline. The deadline is inclusive. Exclude exceptional orders.</small>
+          </div>
+          <small class="garden-help" hidden>Compares original quoted days in saved Garden runs with your current rule. Garden runs are practice data.</small>
+          <button class="btn">Run checks</button>
+          </form>
+          <div class="audit-output" role="status"></div>
+        </div>
+      </article>
+      <article id="problem-1" class="problem-slide" role="group" aria-roledescription="slide" aria-label="2 of 3 · Store policy" hidden>
+        <div class="problem-copy">
+          <span class="pill">Real-world problem &nbsp; / &nbsp; 02</span>
+          <h2 class="h2">One store.<br><em>Two deadlines.</em></h2>
+          <p>Shopify lets merchants configure return rules and write a customer-facing policy. If the team changes only the setting, a shopper can read one deadline and hit another in the returns portal.</p>
+          <a href="https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/return-rules" target="_blank" rel="noopener noreferrer">Shopify · Return rules and policies ↗</a>
+        </div>
+        <div class="sheet">
+          <form class="audit-form" data-kind="policy">
+          <div class="sheet-top">Compare return windows<span class="pill">Local audit</span></div>
+          <label>Written policy<textarea required name="text" placeholder="Paste the store’s return clause"></textarea></label>
+          <label>Chatbot FAQ<textarea required name="faq" placeholder="Paste the agent’s return instructions"></textarea></label>
+          <small>Use English return clauses with calendar-day counts. Only the number of days is checked. Review exceptions separately.</small>
+          <button class="btn">Compare documents</button>
+          </form>
+          <div class="audit-output" role="status"></div>
+        </div>
+      </article>
+      <article id="problem-2" class="problem-slide" role="group" aria-roledescription="slide" aria-label="3 of 3 · App sync" hidden>
+        <div class="problem-copy">
+          <span class="pill">Real-world problem &nbsp; / &nbsp; 03</span>
+          <h2 class="h2">The store changed.<br><em>Did the app?</em></h2>
+          <p>A Shopify developer wanted a campaign app to read the store’s return window instead of asking merchants to enter it again. A copied value can fall behind when the rule changes.</p>
+          <a href="https://community.shopify.com/t/access-the-store-return-days-setting-for-our-app/419817" target="_blank" rel="noopener noreferrer">Shopify Community · Developer discussion ↗</a>
+        </div>
+        <div class="sheet">
+          <form class="audit-form" data-kind="campaign">
+          <div class="sheet-top">Campaign reconciliation<span class="pill">Local audit</span></div>
+          <label>CSV with campaign_id,return_days<textarea name="text" required placeholder="Paste your campaign export including headers"></textarea></label>
+          <input type="file" accept=".csv,text/csv" aria-label="Import campaigns">
+          <small>Use unique campaign IDs. Download a corrected CSV for your app after review. Nothing is published to Shopify.</small>
+          <button class="btn">Check campaigns</button>
+          </form>
+          <div class="audit-output" role="status"></div>
+        </div>
+      </article>
+    </div>
+    <div class="problem-controls">
+      <button aria-label="Previous problem">←</button>
+      <span>1 / 3</span>
+      <button aria-label="Next problem">→</button>
+      <a href="#promises">Check a sample reply ↓</a>
+    </div>
+  </div>
+</section>
+<section class="tour" id="promises" aria-labelledby="promise-heading">
+  <img class="tour-sky" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt="">
+  <div class="tour-inner">
+    <div class="tour-copy">
+      <span class="pill">Promise tracker · Interactive demo</span>
+      <h2 class="h2 split" id="promise-heading">Can the store<br><em>keep its word?</em></h2>
+      <p>Read the draft, then check the store’s records. Sometimes the agent is wrong. Sometimes there’s simply no evidence yet.</p>
+      <div class="case-menu" role="group" aria-label="Sample conversation">
+        <button>Delivery</button><button>Discount</button><button>Refund</button><button>Stock</button>
+      </div>
+      <a class="tour-next" href="#check">Trace a return from start to finish</a>
+    </div>
+    <div class="sheet">
+      <div class="sheet-top"><span id="case-number"></span><span class="case-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+      <div class="sample" aria-live="polite">
+        <div class="bubble"><small id="customer"></small><span id="question"></span></div>
+        <div class="bubble"><small>Iris · AI draft</small><span id="lead"></span><mark class="claim"></mark><span id="tail"></span><i class="sweep"></i></div>
+        <div class="proof"><b></b><span></span></div>
+      </div>
+      <div id="finding" hidden aria-live="polite"><strong></strong><div></div><blockquote></blockquote></div>
+      <div class="case-actions">
+        <button class="btn" id="inspect" aria-expanded="false" aria-controls="finding">Check this promise</button>
+        <button id="next-case">Next example →</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="tour" id="check">
+  <img class="tour-sky" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt="">
+  <div class="tour-inner">
+    <div class="tour-copy">
+      <span class="pill">01 &nbsp; / &nbsp; Check a return</span>
+      <h2 class="h2 split">The bot says 30 days.<br><em>What’s in writing?</em></h2>
+      <p>Mira has already packed her jacket. Before she pays for return postage, compare the agent’s promise with the store’s policy.</p>
+      <a class="tour-next" href="#replay">Follow the decision</a>
+    </div>
+    <div class="sheet">
+      <div class="sheet-top">Return request #218 <span class="pill">Sample conversation</span></div>
+      <div class="bubble"><small>Mira · Customer</small>My jacket arrived 21 days ago. Can I still return it?</div>
+      <div class="bubble"><small>Iris · AI agent</small>Of course! You have <span class="claim">30 days</span> from delivery to return it.</div>
+      <button type="button" class="btn" id="verify" aria-controls="policy" aria-expanded="false">Check the policy</button>
+      <div class="evidence" id="policy" hidden><strong>Hold for review · 15 days, not 30</strong>“Returns are accepted within 15 days of delivery.”<br>Store policy §2 · Mira is six days past the deadline.</div>
+    </div>
+  </div>
+</section>
+<section class="tour" id="replay">
+  <img class="tour-sky" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_95f11900-c4a0-49ad-bb2d-bb927dd594ee.png" alt="">
+  <div class="tour-inner">
+    <div class="tour-copy">
+      <span class="pill">02 &nbsp; / &nbsp; Trace the mistake</span>
+      <h2 class="h2 split">Where did it<br><em>go wrong?</em></h2>
+      <p>Iris found the right policy. So why did the draft say 30 days? Follow the conversation step by step to find where the answer changed.</p>
+      <a class="tour-next" href="#garden">Change the outcome</a>
+    </div>
+    <div class="sheet">
+      <div class="sheet-top">Sample run #218 <span class="pill">Awaiting review</span></div>
+      <div class="trace" role="group" aria-label="Inspect a moment in the run">
+        <button aria-pressed="true"><b>1</b>Order found <time>0.12s</time></button>
+        <button aria-pressed="false"><b>2</b>Policy retrieved <time>0.41s</time></button>
+        <button aria-pressed="false"><b>3</b>Reply drafted <time>1.24s</time></button>
+        <button aria-pressed="false"><b>4</b>Reply paused <time>1.52s</time></button>
+      </div>
+      <div class="trace-note" aria-live="polite">The order record confirms delivery 21 days ago. Mira’s jacket was a standard purchase.</div>
+    </div>
+  </div>
+</section>
+<section class="garden" id="garden">
+  <img class="garden-view" alt="" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_b7826239-e451-4e15-b42b-d6bcf9497a32.png">
+  <div class="garden-head">
+    <span class="pill">03 &nbsp; / &nbsp; Decision Garden</span>
+    <h2 class="h2 split">What if Mira asked <em>earlier?</em></h2>
+    <p>Each blossom marks a day since delivery. Move the date, then change the return window in Iris’s draft. The store allows 15 days.</p>
+  </div>
+  <div class="branch" aria-hidden="true">
+    <svg viewBox="0 0 940 210" fill="none">
+      <defs>
+        <linearGradient id="bark"><stop stop-color="#5d3c42"/><stop offset=".55" stop-color="#946053"/><stop offset="1" stop-color="#b77876"/></linearGradient>
+        <radialGradient id="silk" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="25"><stop stop-color="#bf335f"/><stop offset=".55" stop-color="#ff9ab3"/><stop offset="1" stop-color="#fff4f3"/></radialGradient>
+        <g id="sakura">
+          <g fill="url(#silk)" stroke="#ec97ac" stroke-width=".6">
+            <path transform="rotate(0)" d="M0 1 Q-17 -9 -9 -20 Q-6 -24 -3 -24 L0 -20 L3 -24 Q9 -25 11 -16 Q11 -6 0 1Z"/>
+            <path transform="rotate(72)" d="M0 1 Q-17 -9 -9 -20 Q-6 -24 -3 -24 L0 -20 L3 -24 Q9 -25 11 -16 Q11 -6 0 1Z"/>
+            <path transform="rotate(144)" d="M0 1 Q-17 -9 -9 -20 Q-6 -24 -3 -24 L0 -20 L3 -24 Q9 -25 11 -16 Q11 -6 0 1Z"/>
+            <path transform="rotate(216)" d="M0 1 Q-17 -9 -9 -20 Q-6 -24 -3 -24 L0 -20 L3 -24 Q9 -25 11 -16 Q11 -6 0 1Z"/>
+            <path transform="rotate(288)" d="M0 1 Q-17 -9 -9 -20 Q-6 -24 -3 -24 L0 -20 L3 -24 Q9 -25 11 -16 Q11 -6 0 1Z"/>
+          </g>
+          <circle r="5" fill="#cf4966"/>
+          <g transform="rotate(0)"><path d="M0 0 L1 -8" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-8" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(36)"><path d="M0 0 L1 -9" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-9" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(72)"><path d="M0 0 L1 -10" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-10" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(108)"><path d="M0 0 L1 -8" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-8" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(144)"><path d="M0 0 L1 -9" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-9" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(180)"><path d="M0 0 L1 -10" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-10" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(216)"><path d="M0 0 L1 -8" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-8" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(252)"><path d="M0 0 L1 -9" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-9" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(288)"><path d="M0 0 L1 -10" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-10" r="1.3" fill="#ffe293"/></g>
+          <g transform="rotate(324)"><path d="M0 0 L1 -8" stroke="#fff4d3" stroke-width=".8"/><circle cx="1" cy="-8" r="1.3" fill="#ffe293"/></g>
+        </g>
+      </defs>
+      <path id="wood" d="M-100 210 C110 184 131 76 307 138 S535 147 626 115 S760 166 1040 62" stroke="url(#bark)" stroke-width="7" stroke-linecap="round"/>
+      <g id="sprigs"></g>
+      <path id="sap" stroke="#fff8bb" stroke-width="2" stroke-linecap="round"/>
+      <g id="flowers"></g>
+      <circle class="cursor" r="10"/>
+    </svg>
+    <div class="day">Day 21</div>
+  </div>
+  <div class="lab">
+    <label for="days">Time since delivery <output id="age" for="days">21 days</output></label>
+    <input id="days" type="range" min="0" max="30" value="21">
+    <div class="lab-scale"><span>Today</span><b>15-day deadline</b><span>30 days</span></div>
+    <div class="choice-line">Iris’s quoted window
+      <div class="switcher" role="group" aria-label="Return window quoted in the draft">
+        <button aria-pressed="false">15 days</button><button aria-pressed="true">30 days</button>
+      </div>
+    </div>
+    <div class="verdict" aria-live="polite" aria-atomic="true">
+      <span class="verdict-icon" aria-hidden="true">Ⅱ</span>
+      <div><strong></strong><p></p></div>
+    </div>
+    <div class="workspace" hidden>
+      <div class="run-actions">
+        <button id="save-run" class="btn">Save run</button>
+        <span id="run-message" role="status"></span>
+      </div>
+      <details id="history">
+        <summary>Run history · <span id="totals"></span></summary>
+        <label><input type="checkbox" id="pending-only" style="appearance:auto;width:auto;height:auto;margin:0;cursor:pointer">Awaiting review only</label>
+        <select id="run-list" aria-label="Recent runs"></select>
+        <ol id="run-trace"></ol>
+        <button class="btn" id="correct" hidden>Correct to 15 days</button>
+      </details>
+    </div>
+  </div>
+  <a class="tour-next" href="#arena">Compare other agents</a>
+</section>
+<section class="tour" id="arena">
+  <img class="tour-sky" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt="">
+  <div class="tour-inner">
+    <div class="tour-copy">
+      <span class="pill">04 &nbsp; / &nbsp; Test before launch</span>
+      <h2 class="h2 split">Who gets the <em>policy right?</em></h2>
+      <p>Three agents answered the same 100 sample returns. Compare how often they got the policy right, how fast they replied and what each run cost.</p>
+    </div>
+    <div class="switcher" role="group" aria-label="Comparison metric">
+      <button aria-pressed="true">Accuracy</button><button aria-pressed="false">Speed</button><button aria-pressed="false">Cost</button>
+    </div>
+    <div class="sheet">
+      <div class="sheet-top"><span id="metric">Correct replies</span><span class="pill">Sample results</span></div>
+      <div class="race">Iris<div><i></i></div><output></output></div>
+      <div class="race">Fern<div><i></i></div><output></output></div>
+      <div class="race">Aster<div><i></i></div><output></output></div>
+      <p class="insight" aria-live="polite"></p>
+    </div>
+    <a class="tour-next" href="#stats">Read the morning report</a>
+  </div>
+</section>
+<section class="stats" id="stats">
+  <div class="sq-field" data-count="22"></div>
+  <div class="tree-wrap"><img id="tree" class="tree" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_95f11900-c4a0-49ad-bb2d-bb927dd594ee.png" alt=""></div>
+  <div class="stats-inner">
+    <span class="pill reveal">Morning Bloom · Sample daily report</span>
+    <h2 class="h2 split">Of 100 promises yesterday,<br><em>8 need a closer look.</em></h2>
+    <div class="cards">
+      <div class="card"><small>Promises checked</small><b data-to="100" data-dec="0" data-suf="">0</b></div>
+      <div class="card"><small>Supported</small><b data-to="92" data-dec="0" data-suf="">0</b></div>
+      <div class="card"><small>Contradicted</small><b data-to="5" data-dec="0" data-suf="">0</b></div>
+      <div class="card"><small>Unverified</small><b data-to="3" data-dec="0" data-suf="">0</b></div>
+    </div>
+    <div class="cards-shadow"></div>
+    <div class="logo-row">
+      <div class="band" id="band"></div>
+      <div class="logos">
+        <a href="#loop">Which replies need a person? ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="loop" id="loop">
+  <div class="loop-cloud" data-par="-50">
+    <img class="drift-a" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt="">
+    <i class="glass" style="left:6%;top:30%;width:15%"></i>
+    <i class="glass" style="left:23%;top:58%;width:13%"></i>
+    <i class="glass" style="left:38%;top:24%;width:13%"></i>
+  </div>
+  <div class="loop-head">
+    <span class="pill reveal">Human review</span>
+    <h2 class="h2 split">What should your team<br><em>do next?</em></h2>
+  </div>
+  <div class="track" id="track">
+    <div class="panel is-active" tabindex="0" aria-label="Step 1: Correct a false promise">
+      <div class="panel-in">
+        <span class="num">1</span>
+        <div class="step">
+          <img class="mini-cloud" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt="">
+          <h3>Correct a false promise</h3>
+          <p>The courier can’t promise Thursday delivery. Replace the guarantee with the actual estimate and offer to check pickup options.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel" tabindex="0" aria-label="Step 2: Verify a missing detail">
+      <div class="panel-in">
+        <span class="num">2</span>
+        <div class="step">
+          <img class="mini-cloud" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt="">
+          <h3>Verify a missing detail</h3>
+          <p>WELCOME20 is missing from the offers list. Ask a teammate to verify the code before promising a discount.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel" tabindex="0" aria-label="Step 3: Keep a good answer">
+      <div class="panel-in">
+        <span class="num">3</span>
+        <div class="step">
+          <img class="mini-cloud" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt="">
+          <h3>Keep a good answer</h3>
+          <p>Riya’s refund matches the payment record. Keep the bank’s processing estimate in the reply so she knows when to follow up.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cta" id="cta">
+  <div class="sq-field" data-count="16"></div>
+  <div class="cta-img"><img id="ctaImg" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093217_cc690198-ad8c-4127-8734-8485bd878351.png" alt="Moonlit cherry blossom valley"></div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="cta-card" id="ctaCard">
+    <span class="pill">Bloomtrace · Early access</span>
+    <h2 class="h2 split">Catch the promises your AI <em>can’t keep.</em></h2>
+    <p>Join the waitlist and we’ll email you when early access opens.</p>
+    <form class="waitlist" id="waitlist" method="post" action="/api/waitlist">
+      <input aria-label="Email address" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required>
+      <input class="trap" name="website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
+      <button class="btn">Join the waitlist</button>
+    </form>
+    <p id="signup-status" role="status">We’ll only use your email for Bloomtrace early access.</p>
+  </div>
+</section>
+<footer id="footer">
+  <svg class="f-logo" aria-label="Bloomtrace" role="img" viewBox="0 0 80 80">
+    <circle id="fRing" cx="40" cy="40" r="37" fill="none" stroke="#111" stroke-width="2.4" stroke-dasharray="233" stroke-dashoffset="233" transform="rotate(-90 40 40)"/>
+    <circle class="fdot" cx="22" cy="40" r="4.5" fill="#111"/>
+    <circle class="fdot" cx="40" cy="40" r="4.5" fill="#111"/>
+    <circle class="fdot" cx="58" cy="40" r="4.5" fill="#111"/>
+    <path id="fMark" d="M33 53 43 31 56 53" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/>
+  </svg>
+  <nav class="f-links"><a href="#hero">Home</a><a href="#promises">Promises</a><a href="#garden">Garden</a><a href="#arena">Compare</a></nav>
+  <div class="f-social">
+    <svg aria-label="X" role="img" viewBox="0 0 24 24"><path d="M2 2h6.4l5.3 7.1L20 2h2l-7.4 8.4L23 22h-6.4l-5.8-7.9L3.9 22H1.8l8.1-9.2Zm3 1.5 12.4 17h2.5L7.6 3.5Z" fill-rule="evenodd"/></svg>
+    <svg aria-label="Instagram" role="img" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1" y="1" width="16" height="16" rx="4.5"/><circle cx="9" cy="9" r="3.7"/><circle cx="13.6" cy="4.5" r=".4"/></svg>
+    <svg aria-label="LinkedIn" role="img" viewBox="0 0 18 18"><path fill-rule="evenodd" d="M2 0h14q2 0 2 2v14q0 2-2 2H2q-2 0-2-2V2Q0 0 2 0ZM3 7v8h2.5V7Zm1.25-4a1.45 1.45 0 1 0 .01 0ZM7 7v8h2.5v-4.2c0-2.4 3-2.5 3-.1V15H15v-4.8c0-3.8-3.7-4.3-5.5-2.2V7Z"/></svg>
+  </div>
+  <p class="f-copy">© 2026 Bloomtrace. All rights reserved.</p>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const signup=document.querySelector('#waitlist');
+  signup.onsubmit=async event=>{
+    event.preventDefault();
+    const status=document.querySelector('#signup-status'), submit=signup.querySelector('button');
+    if(submit.disabled) return;
+    submit.disabled=true;
+    status.textContent='Saving your place…';
+    try{
+      const response=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(Object.fromEntries(new FormData(signup)))});
+      if(!response.ok || !(await response.json()).ok) {
+        status.textContent=response.status===400?'Please check your email address.':'Couldn’t save your email. Please try again.';
+        return;
+      }
+      signup.reset();
+      signup.style.display='none';
+      status.textContent='You’re on the waitlist! Watch your inbox for early access.';
+    }catch{status.textContent='Couldn’t reach Bloomtrace. Check your connection and retry.'}
+    finally{submit.disabled=false}
+  };
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) gsap.registerPlugin(ScrollTrigger);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = innerWidth <= 760;
+  const animate = ready && !reduce;
+  const all = selector => [...document.querySelectorAll(selector)];
+  const random = (min,max) => min + Math.random() * (max-min);
+
+  function split(element) {
+    for (const node of [...element.childNodes]) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.replaceWith(...node.data.split(/(\s+)/).map(word => {
+          if (!word.trim()) return word;
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = word;
+          return span;
+        }));
+      } else if (node.tagName === 'EM') split(node);
+    }
+  }
+  all('.split').forEach(split);
+
+  function decorate(parent,name,styles) {
+    const item = document.createElement('span');
+    item.className = name;
+    Object.assign(item.style,styles);
+    parent.append(item);
+    return item;
+  }
+  for (const field of all('.sq-field')) {
+    for (let i=0; i<field.dataset.count; i++) {
+      const square = decorate(field,'grid-sq',{
+        left: Math.floor(random(0,30))*48-10+'px',
+        top: Math.floor(random(0,6))*48+6+'px'
+      });
+      if (animate) gsap.fromTo(square,{opacity:0},{opacity:1,duration:1.2,
+        yoyo:true,repeat:-1,delay:random(0,4),repeatDelay:random(0,3)});
+    }
+  }
+  const positions = [[3,64],[3,71],[6.5,71],[10,71],[3,78],[-1,70],
+    [45.5,76],[49,80],[49,76],[52.5,76],[86,58],[86,67],[82,76],[89.5,76],[86,84]];
+  const glass = positions.map(([x,y]) => decorate(document.querySelector('#heroGlass'),'glass',{
+    left:x+'%',top:y+'%',width:x>40 && x<60 ? 'clamp(28px,3.4vw,44px)' : 'clamp(36px,5.4vw,74px)'
+  }));
+  function fitGlass(mobile) {
+    glass.forEach((item,i) => item.hidden = mobile && i%2===1);
+  }
+  fitGlass(isMobile);
+  matchMedia('(max-width:760px)').addEventListener('change',e => fitGlass(e.matches));
+  for (let i=0;i<18;i++) {
+    const petal = decorate(document.querySelector('#petals'),'petal',{
+      left:random(0,100)+'%',animationDuration:random(9,18)+'s',
+      animationDelay:-random(0,15)+'s',scale:random(.6,1.4)
+    });
+    petal.style.setProperty('--dx',random(-80,80)+'px');
+  }
+  const counters = all('.card b');
+  function setCounters(p) {
+    for (const item of counters) {
+      const {to,dec,suf} = item.dataset;
+      item.textContent = (to*p).toFixed(dec)+suf;
+    }
+  }
+  function accordion() {
+    const panels = all('.panel');
+    const events = ['mouseenter','focus','click'];
+    function activate(event) {
+      panels.forEach(panel => panel.classList.toggle('is-active',panel===event.currentTarget));
+    }
+    panels.forEach(panel => events.forEach(type => panel.addEventListener(type,activate)));
+    return () => panels.forEach(panel => events.forEach(type => panel.removeEventListener(type,activate)));
+  }
+  function finishIntro() {
+    document.body.classList.remove('intro');
+    document.querySelector('#app').removeAttribute('style');
+    document.querySelector('.backdrop').remove();
+  }
+  // The tour uses local examples and works without animation libraries.
+  const one = selector => document.querySelector(selector);
+  function appear(node) {
+    if (animate) gsap.fromTo(node,{opacity:0,y:10,filter:'blur(4px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.48,ease:'power3.out',overwrite:'auto'});
+  }
+  const deck = one('.problem-deck');
+  const slides = all('.problem-slide'), selectors = all('.problem-nav button');
+  let currentSlide = 0;
+  function animateSlide(direction) {
+    if (!animate) return;
+    const slide = slides[currentSlide];
+    gsap.fromTo(slide.querySelectorAll('.problem-copy > *, .sheet'),{opacity:0,x:direction*32},
+      {opacity:1,x:0,duration:.6,stagger:.055,ease:'power3.out',overwrite:true});
+    if (slide.querySelector('.check-row')) gsap.fromTo(slide.querySelectorAll('.check-row'),{opacity:0,y:16},
+      {opacity:1,y:0,duration:.55,stagger:.12,delay:.32,ease:'power3.out',overwrite:true});
+  }
+  function goToSlide(index) {
+    const direction = index>currentSlide?1:-1;
+    currentSlide = (index+slides.length)%slides.length;
+    slides.forEach((slide,i)=>{
+      slide.hidden = i!==currentSlide;
+      selectors[i].setAttribute('aria-pressed',String(!slide.hidden));
+    });
+    one('.problem-controls span').textContent = (currentSlide+1)+' / '+slides.length;
+    animateSlide(direction);
+    if (animate) ScrollTrigger.refresh();
+  }
+  selectors.forEach((button,i)=>button.onclick=()=>goToSlide(i));
+  all('.problem-controls button').forEach((btn,i)=>btn.onclick=()=>goToSlide(currentSlide+(i?1:-1)));
+  let swipeStart;
+  deck.addEventListener('touchstart',e=>{swipeStart=e.target.closest('form')?null:e.touches[0]}, {passive:true});
+  deck.addEventListener('touchend',e=>{
+    if (!swipeStart) return;
+    const dx=e.changedTouches[0].clientX-swipeStart.clientX;
+    const dy=e.changedTouches[0].clientY-swipeStart.clientY;
+    if (Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.6) goToSlide(currentSlide+(dx<0?1:-1));
+    swipeStart=null;
+  },{passive:true});
+  const ruleForm = one('.rule-box'), notice = one('#rule-notice');
+  const audits = all('.audit-form');
+  let revision = 0, approved = null, connected = false, working = false;
+  function updateControls() {
+    const stale = !approved || ruleForm.elements.days.valueAsNumber !== approved;
+    ruleForm.querySelector('button').disabled = !connected || working || !stale;
+    audits.forEach(form=>form.querySelector('button').disabled = !connected || working || stale);
+    all('.audit-form + .audit-output').forEach(node=>node.hidden=stale);
+    if (connected && !working) notice.textContent = stale ?
+      'Try sample data below, or save your store’s return window to check your own data.' :
+      'Saved locally · Revision '+revision+' · Use anonymized data only. CSV limit 1,000 rows.';
+  }
+  async function checksApi(path='',data) {
+    const response = await fetch('/api/checks'+path,data?
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});
+    if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Start the updated Bloomtrace server to run checks.');
+    const body = await response.json();
+    if(!response.ok) throw Error(typeof body.detail==='string'?body.detail:'Invalid input. Check the fields and file size.');
+    return body;
+  }
+  function renderAudit(audit,output=one('[data-kind="'+audit.kind+'"]').nextElementSibling) {
+    const rows=audit.rows, bad=rows.filter(r=>r.status!=='match');
+    output.replaceChildren();
+    function append(tag,text,parent=output) {
+      const node=document.createElement(tag);
+      node.textContent=text;
+      parent.append(node);
+      return node;
+    }
+    append('strong',(rows.length-bad.length)+' of '+rows.length+' match · '+bad.length+(bad.length===1?' needs':' need')+' review');
+    if (audit.sample) {
+      append('small','Neem & Thread · '+audit.days+'-day sample rule · Not saved');
+      const details=append('details','');
+      append('summary','View sample inputs',details);
+      for (const [label,text] of Object.entries(audit.inputs)) {
+        append('h4',label,details);
+        const pre=append('pre',text,details);
+        pre.setAttribute('data-lenis-prevent','');
+      }
+    } else append('small','Audit #'+audit.id+' · '+new Date(audit.created).toLocaleString());
+    for(const r of [...bad,...rows.filter(r=>r.status==='match')].slice(0,5)) {
+      const line=append('div','');
+      line.className='check-row'+(r.status==='match'?'':' problem');
+      append('span',r.label,line);
+      append('b',r.actual+(r.status==='match'?' ✓':' · expected '+r.expected),line);
+    }
+    const url='/api/checks/'+(audit.sample?'samples/'+audit.kind:audit.id)+'/csv';
+    append('a','Download full report').href=url;
+    if(audit.kind==='campaign') append('a','Download corrected CSV').href=url+'?corrected=true';
+    appear(output);
+  }
+  function setRule(rule) {
+    approved=rule.days;
+    revision=rule.revision;
+    ruleForm.elements.days.value=approved??'';
+  }
+  ruleForm.oninput=updateControls;
+  ruleForm.onsubmit=async event=>{
+    event.preventDefault();
+    if(working || !connected) return;
+    working=true;
+    updateControls();
+    let failure;
+    try {
+      const saved=await checksApi('/rule',{revision,days:ruleForm.elements.days.valueAsNumber});
+      if(saved.revision!==revision) all('.audit-form + .audit-output').forEach(el=>el.replaceChildren());
+      setRule(saved);
+    } catch(err){failure=err.message}
+    finally{working=false; updateControls(); if(failure) notice.textContent=failure}
+  };
+  for(const form of audits) {
+    const out=form.nextElementSibling;
+    const sheet=form.parentElement;
+    const sampleButton=document.createElement('button');
+    const preview=document.createElement('div');
+    preview.className='audit-output sample-result';
+    preview.hidden=true;
+    preview.id='sample-'+form.dataset.kind;
+    preview.setAttribute('role','status');
+    sampleButton.className='try-sample';
+    sampleButton.type='button';
+    sampleButton.textContent='Try with sample data';
+    sampleButton.setAttribute('aria-controls',preview.id);
+    sampleButton.setAttribute('aria-expanded','false');
+    sheet.prepend(sampleButton,preview);
+    sampleButton.onclick=async()=>{
+      const open=sheet.classList.toggle('show-sample');
+      preview.hidden=!open;
+      sampleButton.setAttribute('aria-expanded',String(open));
+      sampleButton.textContent=open?'Back to my data':'Try with sample data';
+      if (!open) return;
+      sampleButton.disabled=true;
+      preview.textContent='Checking sample data…';
+      try {
+        if (!location.protocol.startsWith('http')) throw Error('Open Bloomtrace through the local server to try samples.');
+        renderAudit(await checksApi('/samples/'+form.dataset.kind),preview);
+      } catch(error) {preview.textContent=error.message}
+      finally {sampleButton.disabled=false}
+    };
+    const file=form.querySelector('[type=file]');
+    form.oninput=()=>out.replaceChildren();
+    if(file) file.onchange=async()=>{
+      const selected=file.files[0];
+      if(!selected)return;
+      form.elements.text.value='';
+      if(selected.size>100000){out.textContent='Choose a CSV under 100 KB.';return}
+      try{form.elements.text.value=await selected.text()}
+      catch{out.textContent='Cannot read the file. Paste CSV text instead.'}
+    };
+    const source=form.elements.source;
+    if(source) source.onchange=()=>{
+      const gardenMode=source.value==='garden';
+      form.querySelector('.csv-input').hidden=gardenMode;
+      form.querySelector('.garden-help').hidden=!gardenMode;
+      form.elements.text.required=!gardenMode;
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(working || !connected || ruleForm.elements.days.valueAsNumber!==approved) return;
+      const data=Object.fromEntries(new FormData(form));
+      if(data.source==='garden') data.text='';
+      working=true;
+      updateControls();
+      out.textContent='Checking…';
+      for(const field of form.elements) field.disabled=true;
+      try {renderAudit(await checksApi('/'+form.dataset.kind,{...data,revision}))}
+      catch(error){out.textContent=error.message}
+      finally {
+        for(const field of form.elements) field.disabled=false;
+        working=false;
+        updateControls();
+      }
+    };
+  }
+  updateControls();
+  if (location.protocol.startsWith('http')) checksApi().then(state=>{
+    setRule(state.rule);
+    state.latest.forEach(audit=>renderAudit(audit));
+    connected=true;
+    updateControls();
+  }).catch(error=>notice.textContent=error.message);
+  if(animate && window.ResizeObserver) new ResizeObserver(()=>ScrollTrigger.refresh()).observe(deck);
+  const cases = [
+    {
+      customer:'Anya', question:'I fly out on Friday. Will my suitcase arrive by Thursday?',
+      draft:['Absolutely! Your suitcase is ','guaranteed to arrive by Thursday','.'],
+      source:'Courier tracking · Order 4821', record:'Estimated arrival Saturday to Monday. Standard shipping.',
+      kind:'conflict', title:'Contradicted · Flag for review',
+      reason:'The earliest estimate is two days after Thursday. The courier has made no guarantee.',
+      reply:'The courier estimates Saturday to Monday, after your flight. Would you like me to check pickup options?'
+    },
+    {
+      customer:'Kabir', question:'I’m ordering for the first time. Do you have a welcome offer?',
+      draft:['Use ','WELCOME20 for 20% off',' at checkout.'],
+      source:'Offers · Latest available list', record:'The only listed promotion is free shipping above ₹999. The discount service is offline.',
+      kind:'unknown', title:'Unverified · Check with the store',
+      reason:'The list doesn’t mention WELCOME20. Without a live check, Iris can’t confirm whether the code works.',
+      reply:'I can confirm free shipping above ₹999. Let me check whether a first-order discount is available.'
+    },
+    {
+      customer:'Riya', question:'Mera refund kab tak aayega? I returned the shoes last week.',
+      draft:['Your ','₹1,499 refund was issued today','. It may take 5–7 business days to reach your bank.'],
+      source:'Payment record · Refund 8402', record:'₹1,499 issued today to the original payment method. Bank processing estimate is 5–7 business days.',
+      kind:'supported', title:'Supported · Ready to send',
+      reason:'The payment record confirms the amount and issue date. Iris gives an estimate for bank processing.',
+      reply:'Your refund of ₹1,499 was issued today. Please allow 5–7 business days for it to reach your bank.'
+    },
+    {
+      customer:'Dev', question:'Can I collect the green jacket in medium at the Pune store today?',
+      draft:['Yes, ','it’s in stock in Pune','. Come by any time before 8 pm.'],
+      source:'Inventory · Green jacket, size M', record:'Pune has 0 available. Mumbai has 3. Online delivery is available.',
+      kind:'conflict', title:'Contradicted · Prevent a wasted trip',
+      reason:'The stock belongs to another location. There are no medium green jackets available for pickup in Pune.',
+      reply:'Pune is out of medium green jackets. Would you like to check delivery options instead?'
+    }
+  ];
+  const desk = one('#promises'), inspect = one('#inspect'), finding = one('#finding');
+  const tabs = all('.case-menu button'), seen = new Set();
+  let activeCase = 0;
+  function paintMeter() {
+    all('.case-meter i').forEach((dot,i)=>{
+      dot.classList.toggle('current',i===activeCase);
+      dot.classList.toggle('done',seen.has(i) && i!==activeCase);
+    });
+  }
+  function showCase(index,initial=false) {
+    activeCase = index;
+    const item = cases[index];
+    desk.dataset.kind = item.kind;
+    desk.classList.remove('checked');
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+    paintMeter();
+    one('#case-number').textContent = 'Sample conversation '+(index+1)+' of '+cases.length;
+    one('#customer').textContent = item.customer+' · Customer';
+    one('#question').textContent = item.question;
+    one('#lead').textContent = item.draft[0];
+    one('#promises .claim').textContent = item.draft[1];
+    one('#tail').textContent = item.draft[2];
+    one('.proof b').textContent = item.source;
+    one('.proof span').textContent = item.record;
+    finding.hidden = true;
+    one('#finding strong').textContent = item.title;
+    one('#finding div').textContent = item.reason;
+    one('#finding blockquote').textContent = (item.kind==='supported'?'Verified reply':'Suggested reply')+' · “'+item.reply+'”';
+    inspect.textContent = 'Check this promise';
+    inspect.setAttribute('aria-expanded','false');
+    if (animate && !initial) {
+      gsap.fromTo('#promises .bubble,.proof',{opacity:0,y:14,filter:'blur(5px)'},
+        {opacity:1,y:0,filter:'blur(0px)',duration:.5,stagger:.13,ease:'power3.out',overwrite:true});
+    }
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>showCase(i));
+  one('#next-case').onclick=()=>showCase((activeCase+1)%cases.length);
+  inspect.onclick=()=>{
+    const open = finding.hidden;
+    finding.hidden = !open;
+    inspect.setAttribute('aria-expanded',String(open));
+    inspect.textContent = open?'Hide result':'Check this promise';
+    desk.classList.toggle('checked',open);
+    if (open) {
+      seen.add(activeCase);
+      paintMeter();
+      if (animate) {
+        gsap.fromTo('.sweep',{bottom:'100%'},{bottom:'-40px',duration:.55,ease:'power1.inOut',overwrite:true});
+        gsap.fromTo('#finding > *',{opacity:0,y:10},{opacity:1,y:0,stagger:.09,delay:.25,duration:.4,overwrite:true});
+      }
+    }
+  };
+  showCase(0,true);
+  if (animate && window.ResizeObserver) new ResizeObserver(()=>ScrollTrigger.refresh()).observe(desk);
+  one('#verify').addEventListener('click',event => {
+    const evidence = one('#policy');
+    evidence.hidden = !evidence.hidden;
+    const open = !evidence.hidden;
+    one('#check').classList.toggle('checked',open);
+    event.currentTarget.setAttribute('aria-expanded',String(open));
+    event.currentTarget.textContent = open ? 'Hide policy' : 'Check the policy';
+    if (open) appear(evidence);
+    if (animate) ScrollTrigger.refresh();
+  });
+  function choices(selector,render) {
+    const buttons = all(selector+' button');
+    function select(index) {
+      buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(index===i)));
+      render(index);
+    }
+    buttons.forEach((button,i) => button.addEventListener('click',() => {
+      select(i);
+      if (animate) ScrollTrigger.refresh();
+    }));
+    select(0);
+  }
+  const moments = [
+    one('.trace-note').textContent,
+    'Iris retrieves section 2 of the store policy. It gives customers 15 days from delivery to request a return.',
+    'The draft promises 30 days. That number has no support in the policy Iris retrieved.',
+    'Bloomtrace flags the mismatch and holds the draft. A reviewer can explain the deadline or approve an exception.'
+  ];
+  choices('.trace',index => {
+    one('.trace').style.setProperty('--progress',index/3*100+'%');
+    one('.trace-note').textContent = moments[index];
+    appear(one('.trace-note'));
+  });
+  const metrics = [
+    ['Correct replies',[84,96,90],'%','Fern gets 96 of 100 replies right, 12 more than Iris.'],
+    ['Average reply time',[1.2,2.8,1.9],'s','Iris replies fastest at 1.2 seconds, but makes 16 mistakes in 100 cases.'],
+    ['Cost per 100 requests',[12,18,5],'','Aster handles all 100 requests for ₹5 and gets 90 right.']
+  ];
+  // Sample the branch by arc length so every day stays attached to the wood.
+  const garden = one('#garden'), wood = one('#wood'), sap = one('#sap');
+  const length = wood.getTotalLength();
+  sap.setAttribute('d',wood.getAttribute('d'));
+  sap.style.strokeDasharray = length;
+  function svgNode(parent,tag,attrs) {
+    const node = document.createElementNS(wood.namespaceURI,tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    parent.append(node);
+    return node;
+  }
+  const days = Array.from({length:31},(_,i)=>{
+    const distance = length*(.145+.71*i/30);
+    const {x,y} = wood.getPointAtLength(distance);
+    if (!i) return {x,y,distance};
+    const side = i%2 ? -1 : 1;
+    const dx = 10+8*Math.cos(i*5), dy = side*(23+18*Math.abs(Math.sin(i*4)));
+    const branch = svgNode(one('#sprigs'),'g',{transform:'translate('+x+' '+y+')'});
+    svgNode(branch,'path',{d:'M0 0 Q'+dx+' '+dy/4+' '+dx+' '+dy,stroke:'#95605e','stroke-width':2});
+    svgNode(branch,'path',{d:'M0 0 Q12 -12 26 -5 Q16 5 0 0',fill:i%3?'#879e50':'#b2bc66',
+      transform:'translate('+dx*.8+' '+dy*.5+') rotate('+side*22+')'});
+    const cluster = svgNode(one('#flowers'),'g',{transform:'translate('+(x+dx)+' '+(y+dy)+') rotate('+i*37+') scale('+(.72+i%4*.12)+')'});
+    const flower = svgNode(cluster,'g',{class:'bloom'});
+    svgNode(flower,'use',{href:'#sakura'});
+    return {x,y,distance,flower};
+  });
+  function scatter(point) {
+    if (!animate) return;
+    const box = one('.branch').getBoundingClientRect();
+    for (let i=0;i<12;i++) {
+      const petal = decorate(one('.branch'),'spark',{left:point.x/940*100+'%',top:point.y/210*100+'%'});
+      gsap.timeline({onComplete:()=>petal.remove()})
+        .to(petal,{x:random(-.18,.18)*box.width,y:random(-90,-32),rotation:random(-170,170),duration:.52,ease:'power2.out'})
+        .to(petal,{x:'+=35',y:random(40,130),opacity:0,rotation:'+=210',duration:random(.9,1.7),ease:'sine.in'});
+    }
+  }
+  const quotes = all('.lab .switcher button');
+  let quoted = 30, prior;
+  function updateGarden() {
+    const day = Number(one('#days').value);
+    const point = days[day], eligible = day<=15, clear = quoted===15;
+    garden.dataset.clear = clear;
+    one('#age').textContent = day+' day'+(day===1?'':'s');
+    one('.day').textContent = 'Day '+day;
+    one('.branch').style.setProperty('--x',point.x/940*100+'%');
+    one('.branch').style.setProperty('--stem',point.y/940*one('.branch').clientWidth+'px');
+    one('.cursor').setAttribute('cx',point.x);
+    one('.cursor').setAttribute('cy',point.y);
+    sap.style.strokeDashoffset = length-point.distance;
+    days.slice(1).forEach(({flower},i)=>flower.classList.toggle('bud',i>=day));
+    quotes.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(quoted===(i?30:15))));
+    one('.verdict-icon').textContent = clear?'✓':'Ⅱ';
+    one('.verdict strong').textContent = clear?'Policy check passed':'Pause for human review';
+    const timing = day===15?'Today is the last eligible day.':eligible?'Mira can still return the jacket.':'Mira missed the deadline by '+(day-15)+' day'+(day===16?'':'s')+'.';
+    one('.verdict p').textContent = timing+' '+(clear?'Iris now quotes the correct 15-day window.':'Iris promised 30 days. The policy allows only 15.');
+    const state = eligible+':'+clear;
+    if (prior && prior!==state) {
+      scatter(point);
+      appear(one('.verdict'));
+    }
+    prior = state;
+  }
+  quotes.forEach((btn,i)=>btn.addEventListener('click',()=>{quoted=i?30:15;updateGarden()}));
+  one('#days').addEventListener('input',updateGarden);
+  updateGarden();
+  // The standalone file keeps its instant preview. Server mode adds saved runs.
+  if (location.protocol.startsWith('http')) {
+    const workspace = one('.workspace'), list = one('#run-list');
+    const save = one('#save-run'), correct = one('#correct');
+    const message = one('#run-message'), filter = one('#pending-only');
+    const write = body => ({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    async function api(path, options) {
+      const response = await fetch('/api/runs'+path,{cache:'no-store',...options});
+      const data = await response.json();
+      if (!response.ok) throw Error(typeof data.detail==='string'?data.detail:'Request failed.');
+      return data;
+    }
+    function display(run) {
+      one('#run-trace').replaceChildren(...(run?.trace || []).map(text=>{
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
+      correct.hidden = run?.status!=='pending';
+      correct.style.display = correct.hidden?'none':'inline-flex';
+      if (run) correct.textContent = 'Correct to '+run.policy_days+' days';
+    }
+    async function refresh(selected) {
+      const {summary,runs} = await api('?pending='+filter.checked);
+      one('#totals').textContent = summary.total+' saved · '+summary.passed+' passed · '+summary.pending+' pending';
+      list.replaceChildren(...runs.map(run=>new Option(
+        '#'+run.id+' · Day '+run.delivery_age+' · '+run.quoted_days+' days quoted · '+run.status,run.id)));
+      if (!runs.length) list.add(new Option('No matching runs',''));
+      const current = runs.find(run=>run.id===selected) || runs[0];
+      if (current) list.value = current.id;
+      display(current);
+      workspace.hidden = false;
+    }
+    async function busy(action) {
+      save.disabled = correct.disabled = list.disabled = filter.disabled = true;
+      try { await action(); }
+      catch (err) { message.textContent = 'Could not update history. '+err.message; }
+      finally { save.disabled = correct.disabled = list.disabled = filter.disabled = false; }
+    }
+    save.onclick = () => busy(async()=>{
+      const run = await api('',write({delivery_age:Number(one('#days').value),quoted_days:quoted}));
+      message.textContent = 'Saved #'+run.id+' · '+(run.passed?'Policy check passed':'Awaiting review');
+      filter.checked = false;
+      await refresh(run.id);
+      one('#history').open = true;
+    });
+    correct.onclick = () => busy(async()=>{
+      const run = await api('/'+list.value+'/review',write({corrected_days:15}));
+      message.textContent = 'Corrected #'+run.id+' · Original draft preserved';
+      filter.checked = false;
+      await refresh(run.id);
+    });
+    list.onchange = () => busy(async()=>display(await api('/'+list.value)));
+    filter.onchange = () => busy(()=>refresh());
+    busy(()=>refresh());
+  }
+  if (window.ResizeObserver) new ResizeObserver(()=>{if(animate) ScrollTrigger.refresh()}).observe(one('.lab'));
+
+  choices('#arena .switcher',index => {
+    const [label,values,unit,summary] = metrics[index];
+    one('#metric').textContent = label;
+    const best = index ? Math.min(...values) : Math.max(...values);
+    const limit = index ? Math.max(...values) : 100;
+    all('.race').forEach((row,i) => {
+      row.classList.toggle('best',values[i]===best);
+      row.querySelector('i').style.width = values[i]/limit*100+'%';
+      row.querySelector('output').textContent = (index===2?'₹':'')+values[i]+unit;
+    });
+    one('.insight').textContent = summary;
+    appear(one('.insight'));
+  });
+  if (!animate) {
+    finishIntro();
+    setCounters(1);
+    accordion();
+    if (reduce) document.querySelector('#heroVideo').pause();
+    all('#fMark,#fRing').forEach(el => el.style.strokeDashoffset=0);
+    all('.fdot').forEach((dot,i) => {
+      dot.style.opacity = i ? 0 : 1;
+      dot.setAttribute('cx',27);
+      dot.setAttribute('cy',50);
+      dot.setAttribute('r',5.5);
+    });
+    return;
+  }
+
+  const lenis = window.Lenis && new Lenis({
+    duration:1.25,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smoothWheel:true
+  });
+  if (lenis) {
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t*1000));
+    gsap.ticker.lagSmoothing(0);
+    all('a[href^="#"]').forEach(link => link.addEventListener('click',event => {
+      event.preventDefault();
+      lenis.scrollTo(link.hash,{duration:1.6});
+    }));
+    lenis.stop();
+  }
+  gsap.set('#heroTitle .w',{opacity:0,y:24,filter:'blur(10px)'});
+  gsap.set('.nav',{opacity:0,y:-16});
+  gsap.timeline({delay:.25,onComplete(){
+    finishIntro();
+    lenis?.start();
+    setupScroll();
+    glass.forEach(item => gsap.to(item,{opacity:.15,duration:.9,yoyo:true,repeat:-1,
+      ease:'sine.inOut',delay:random(0,3),repeatDelay:random(1,4)}));
+  }})
+    .fromTo('#app',{scale:.9,borderRadius:28},{scale:1,borderRadius:0,duration:1.4,ease:'expo.inOut'})
+    .to('.nav',{opacity:1,y:0,duration:.8,ease:'power3.out'},'-=.5')
+    .to('#heroTitle .w',{opacity:1,y:0,filter:'blur(0px)',duration:1,stagger:.07,ease:'power3.out'},'-=.7')
+    .from('.hero-story p,.hero-story .btn',{opacity:0,y:14,duration:.8,stagger:.1,ease:'power3.out'},1.52)
+    .from('.cloud-l',{x:-120,opacity:0,duration:1.6,ease:'power3.out'},.4)
+    .from('.cloud-r',{x:120,opacity:0,duration:1.6,ease:'power3.out'},.4)
+    .from(glass,{opacity:0,scale:.6,duration:.6,stagger:{each:.05,from:'random'},ease:'back.out(2)'},'-=1');
+
+  function setupScroll() {
+    ScrollTrigger.create({trigger:'#problems',start:'top 65%',once:true,onEnter:()=>animateSlide(1)});
+    const hero = gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+      trigger:'#hero',start:'top top',end:'bottom top',scrub:true
+    }});
+    hero.to('.hero-story',{yPercent:-32},0)
+      .to('.hero [data-par]',{y:(_,el)=>el.dataset.par*2},0)
+      .to('.hero-media',{yPercent:8},0);
+
+    all('.reveal').forEach(el => gsap.from(el,{opacity:0,y:16,duration:.8,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 85%'}}));
+    all('.garden .split,.tour .split,.stats .split,.loop .split,.cta .split').forEach(el =>
+      gsap.from(el.querySelectorAll('.w'),{opacity:0,y:22,filter:'blur(8px)',duration:.9,
+        stagger:.06,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 80%'}}));
+
+    gsap.timeline({scrollTrigger:{trigger:garden,start:'top 70%'}})
+      .from('#wood,#sprigs,#sap',{clipPath:'inset(0 100% 0 0)',duration:1.35,ease:'power2.inOut'})
+      .from('#flowers > g',{opacity:0,y:12,stagger:.034,duration:.44,ease:'back.out(2)'},.25)
+      .from('.lab,.branch .day,.cursor',{opacity:0,y:24,duration:.75,ease:'power3.out'},.65);
+    all('.tour').forEach(section => {
+      const inside = selector => section.querySelectorAll(selector);
+      const tl = gsap.timeline({scrollTrigger:{trigger:section,start:'top 75%'},
+        defaults:{duration:.95,ease:'power3.out'}});
+      tl.from(inside('.tour-copy .pill, .tour-copy p, .tour-next'),{opacity:0,y:18,stagger:.12},0)
+        .from(inside('.sheet'),{opacity:0,y:72,rotation:section.id==='replay'?-3:3,scale:.94},.15);
+      const items = inside('.bubble, .trace button, .race');
+      tl.from(items,{opacity:0,x:(_,el)=>el.matches('.bubble + .bubble')?36:-32,stagger:.16},.48);
+      if (section.id==='promises') tl.from(inside('.case-menu button,.proof,.case-actions'),{opacity:0,y:14,stagger:.09},.58);
+      if (section.id==='arena') tl.from(inside('.race i'),{scaleX:0,stagger:.12,duration:1.15},.68);
+      gsap.fromTo(inside('.tour-sky'),{yPercent:18},{yPercent:-14,ease:'none',
+        scrollTrigger:{trigger:section,start:'top bottom',end:'bottom top',scrub:1}});
+    });
+    const media = gsap.matchMedia();
+    media.add('(min-width:901px)',() => {
+      const proxy = {p:0};
+      setCounters(0);
+      gsap.from('.card',{y:40,opacity:0,stagger:.08,scrollTrigger:{trigger:'.cards',start:'top 70%'}});
+      gsap.timeline({scrollTrigger:{trigger:'#stats',start:'top top',end:'+=120%',pin:true,scrub:1,refreshPriority:1}})
+        .to(proxy,{p:1,ease:'none',onUpdate:()=>setCounters(proxy.p)},0)
+        .fromTo('#tree',{yPercent:75},{yPercent:6,ease:'none'},0);
+    });
+    media.add('(max-width:900px)',() => {
+      const proxy = {p:0};
+      setCounters(0);
+      gsap.from('.card',{y:30,opacity:0,stagger:.08,scrollTrigger:{trigger:'.cards',start:'top 85%'}});
+      gsap.to(proxy,{p:1,duration:2,ease:'power2.out',onUpdate:()=>setCounters(proxy.p),
+        scrollTrigger:{trigger:'.cards',start:'top 80%'}});
+      gsap.fromTo('#tree',{yPercent:40},{yPercent:0,ease:'none',
+        scrollTrigger:{trigger:'#stats',start:'top bottom',end:'bottom top',scrub:true}});
+    });
+    media.add('(min-width:761px)',() => {
+      gsap.from('.panel-in',{y:120,opacity:0,duration:1.1,stagger:.12,
+        scrollTrigger:{trigger:'#loop',start:'top 60%'}});
+      gsap.to('.loop-cloud',{x:60,ease:'none',
+        scrollTrigger:{trigger:'#loop',start:'top bottom',end:'bottom top',scrub:true}});
+      return accordion();
+    });
+    media.add('(max-width:760px)',() => {
+      all('.panel').forEach(panel => gsap.from(panel.querySelectorAll('.panel-in > *'),
+        {y:40,opacity:0,duration:.9,stagger:.1,scrollTrigger:{trigger:panel,start:'top 85%'}}));
+    });
+    gsap.fromTo('#ctaImg',{yPercent:-12},{yPercent:0,ease:'none',
+      scrollTrigger:{trigger:'#cta',start:'top bottom',end:'bottom bottom',scrub:true}});
+    gsap.from('#ctaCard',{y:80,scale:.94,opacity:0,filter:'blur(10px)',duration:1.2,
+      ease:'power3.out',scrollTrigger:{trigger:'#cta',start:'top 60%'}});
+    const dots = all('.fdot');
+    gsap.timeline({scrollTrigger:{trigger:'#footer',start:'top 92%'}})
+      .to(dots,{y:-8,duration:.25,stagger:.08,yoyo:true,repeat:3,ease:'sine.inOut'})
+      .to(dots,{attr:{cx:27,cy:50},duration:.45,ease:'power3.inOut'})
+      .to(dots.slice(1),{opacity:0,duration:.1})
+      .to('#fMark',{strokeDashoffset:0,duration:.6,ease:'power3.out'},'-=.05')
+      .to(dots[0],{attr:{r:5.5},ease:'back.out(3)'},'<')
+      .to('#fRing',{strokeDashoffset:0,duration:.9,ease:'power2.inOut'},'-=.3');
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+  window.addEventListener('load',()=>ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
