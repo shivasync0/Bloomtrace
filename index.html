@@ -371,9 +371,18 @@ footer{background:var(--lime);padding:34px 4vw 22px;display:grid;grid-template-c
 .waitlist .trap{position:absolute;left:-9999px}
 #signup-status{margin:14px auto 0;font-size:13px;line-height:1.5;color:#19221b;background:#ffffffdb;border-radius:16px;padding:7px 12px;width:fit-content}
 @media(max-width:480px){.waitlist{flex-direction:column;padding:9px;border-radius:24px}.waitlist input,.waitlist button{width:100%}.nav{gap:12px}.nav .btn{padding-inline:12px}}
+.signup-first #app > section:not(#cta),.signup-first .backdrop,.signup-first #footer{display:none}
+.signup-first #cta{height:100svh;min-height:660px}
+.signup-first #cta .cta-card{top:50%;transform:translate(-50%,-50%)}
+.signup-first #cta .cta-img{position:absolute;height:100%;min-height:0}
+.signup-home{display:none}
+.signup-first .signup-home{display:inline-flex;position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:8;background:#fff;border-radius:28px;padding:12px 22px;font-weight:500}
 </style>
 </head>
 <body class="intro">
+<script>
+if(location.hash==='#cta') document.body.className='signup-first';
+</script>
 <div class="backdrop"></div>
 <div id="app">
 <section class="hero" id="hero">
@@ -695,6 +704,7 @@ footer{background:var(--lime);padding:34px 4vw 22px;display:grid;grid-template-c
   </div>
 </section>
 <section class="cta" id="cta">
+  <a class="signup-home" href="./">← Explore Bloomtrace</a>
   <div class="sq-field" data-count="16"></div>
   <div class="cta-img"><img id="ctaImg" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093217_cc690198-ad8c-4127-8734-8485bd878351.png" alt="Moonlit cherry blossom valley"></div>
   <div class="petals" id="petals" aria-hidden="true"></div>
@@ -756,7 +766,8 @@ footer{background:var(--lime);padding:34px 4vw 22px;display:grid;grid-template-c
   if (ready) gsap.registerPlugin(ScrollTrigger);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = innerWidth <= 760;
-  const animate = ready && !reduce;
+  const directSignup = location.hash === '#cta';
+  const animate = ready && !reduce && !directSignup;
   const all = selector => [...document.querySelectorAll(selector)];
   const random = (min,max) => min + Math.random() * (max-min);
 
@@ -1275,6 +1286,11 @@ footer{background:var(--lime);padding:34px 4vw 22px;display:grid;grid-template-c
   });
   if (!animate) {
     finishIntro();
+    if (directSignup) {
+      const showSignup = () => one('#cta').scrollIntoView({block:'start'});
+      showSignup();
+      window.addEventListener('load',showSignup,{once:true});
+    }
     setCounters(1);
     accordion();
     if (reduce) document.querySelector('#heroVideo').pause();
